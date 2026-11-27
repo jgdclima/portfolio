@@ -26,6 +26,7 @@ import { SITE, withBase } from '../config/site';
             rel={social.external ? 'noopener noreferrer' : undefined}
           >
             {social.label}
+            {social.external && <span class="sr-only"> (opens in a new tab)</span>}
           </a>
         ))
       }
@@ -57,7 +58,7 @@ import { SITE, withBase } from '../config/site';
 
   .footer-homage {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
   }
 
@@ -73,7 +74,8 @@ import { SITE, withBase } from '../config/site';
     color: var(--text-muted);
   }
 
-  .footer-link:hover {
+  .footer-link:hover,
+  .footer-link:focus-visible {
     color: var(--accent-green);
   }
 </style>

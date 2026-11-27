@@ -56,7 +56,12 @@ const statusClass =
       rel={isPrimaryExternal ? 'noopener noreferrer' : undefined}
     >
       {title}
-      {isPrimaryExternal && <span class="ext-arrow" aria-hidden="true">↗</span>}
+      {isPrimaryExternal && (
+        <>
+          <span class="ext-arrow" aria-hidden="true">↗</span>
+          <span class="sr-only"> (opens in a new tab)</span>
+        </>
+      )}
     </a>
   </h3>
 
@@ -84,14 +89,14 @@ const statusClass =
       {
         repoUrl && (
           <a href={repoUrl} target="_blank" rel="noopener noreferrer" class="action-link">
-            GitHub ↗
+            GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
           </a>
         )
       }
       {
         demoUrl && (
           <a href={demoUrl} target="_blank" rel="noopener noreferrer" class="action-link">
-            Live Demo ↗
+            Live Demo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
           </a>
         )
       }
@@ -111,7 +116,8 @@ const statusClass =
     gap: 0.75rem;
   }
 
-  .project-card:hover {
+  .project-card:hover,
+  .project-card:focus-within {
     border-color: var(--border-strong);
     transform: translateY(-2px);
     box-shadow: var(--shadow-subtle);
@@ -127,7 +133,7 @@ const statusClass =
 
   .project-card__category {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--accent-green);
@@ -151,7 +157,8 @@ const statusClass =
     line-height: 1.3;
   }
 
-  .project-card__title a:hover {
+  .project-card__title a:hover,
+  .project-card__title a:focus-visible {
     color: var(--accent-green);
   }
 
@@ -193,7 +200,8 @@ const statusClass =
     font-weight: 500;
   }
 
-  .action-link:hover {
+  .action-link:hover,
+  .action-link:focus-visible {
     color: var(--text-primary);
   }
 
@@ -201,7 +209,8 @@ const statusClass =
     color: var(--accent-green);
   }
 
-  .action-link--primary:hover {
+  .action-link--primary:hover,
+  .action-link--primary:focus-visible {
     color: var(--accent-gold);
   }
 </style>

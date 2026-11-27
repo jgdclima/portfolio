@@ -65,7 +65,8 @@ function isActive(match: string, path: string): boolean {
         type="button"
         id="theme-toggle-btn"
         class="theme-toggle"
-        aria-label="Toggle light and dark color theme"
+        aria-pressed="false"
+        aria-label="Color theme: light (Dia). Switch to dark theme"
         title="Switch between Editorial Light and Tropical Dark mode"
       >
         <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -82,7 +83,7 @@ function isActive(match: string, path: string): boolean {
         <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
-        <span class="theme-toggle__label" id="theme-toggle-label">Theme</span>
+        <span class="theme-toggle__label" id="theme-toggle-label" lang="pt">Dia</span>
       </button>
     </div>
   </div>
@@ -93,14 +94,32 @@ function isActive(match: string, path: string): boolean {
     const btn = document.getElementById('theme-toggle-btn');
     const label = document.getElementById('theme-toggle-label');
 
-    function updateLabel(theme) {
+    function updateToggleState(theme) {
+      const isDark = theme === 'dark';
       if (label) {
-        label.textContent = theme === 'dark' ? 'Noite' : 'Dia';
+        label.textContent = isDark ? 'Noite' : 'Dia';
+      }
+      if (btn) {
+        btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        btn.setAttribute(
+          'aria-label',
+          isDark
+            ? 'Color theme: dark (Noite). Switch to light theme'
+            : 'Color theme: light (Dia). Switch to dark theme'
+        );
       }
     }
 
-    const current = document.documentElement.getAttribute('data-theme') || 'light';
-    updateLabel(current);
+    const current =
+      document.documentElement.getAttribute('data-theme') ||
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    updateToggleState(current);
+
+    document.addEventListener('themechange', (e) => {
+      if (e.detail && (e.detail.theme === 'dark' || e.detail.theme === 'light')) {
+        updateToggleState(e.detail.theme);
+      }
+    });
 
     if (btn) {
       btn.addEventListener('click', () => {
@@ -110,7 +129,7 @@ function isActive(match: string, path: string): boolean {
         try {
           localStorage.setItem('jl-theme', nextTheme);
         } catch (_) {}
-        updateLabel(nextTheme);
+        updateToggleState(nextTheme);
       });
     }
   })();
@@ -142,7 +161,8 @@ function isActive(match: string, path: string): boolean {
     gap: 0.75rem;
   }
 
-  .brand-link:hover :global(.bulcao-mark) {
+  .brand-link:hover :global(.bulcao-mark),
+  .brand-link:focus-visible :global(.bulcao-mark) {
     transform: rotate(45deg);
   }
 
@@ -162,7 +182,7 @@ function isActive(match: string, path: string): boolean {
 
   .brand-sub {
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
     letter-spacing: 0.04em;
   }
@@ -186,11 +206,13 @@ function isActive(match: string, path: string): boolean {
     color: var(--text-muted);
     padding: 0.4rem 0.75rem;
     border-radius: var(--radius-sm);
+    border: 1px solid transparent;
     position: relative;
     transition: color var(--transition-fast), background-color var(--transition-fast);
   }
 
-  .nav-link:hover {
+  .nav-link:hover,
+  .nav-link:focus-visible {
     color: var(--text-primary);
     background-color: var(--bg-elevated);
   }
@@ -207,36 +229,61 @@ function isActive(match: string, path: string): boolean {
     gap: 0.4rem;
     background-color: var(--bg-elevated);
     color: var(--text-primary);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-control);
     padding: 0.38rem 0.68rem;
     border-radius: var(--radius-sm);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     cursor: pointer;
     transition: border-color var(--transition-fast), background-color var(--transition-fast);
   }
 
-  .theme-toggle:hover {
+  .theme-toggle:hover,
+  .theme-toggle:focus-visible {
     border-color: var(--accent-gold-bright);
     background-color: var(--bg-card-hover);
   }
 
   .theme-toggle .icon-sun {
-    display: none;
-    color: var(--accent-gold-bright);
+    display: inline-block;
+    color: var(--accent-gold);
   }
 
   .theme-toggle .icon-moon {
-    display: inline-block;
-    color: var(--accent-green);
+    display: none;
+    color: var(--accent-navy);
   }
 
   :global([data-theme="dark"]) .theme-toggle .icon-sun {
-    display: inline-block;
+    display: none;
   }
 
   :global([data-theme="dark"]) .theme-toggle .icon-moon {
-    display: none;
+    display: inline-block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .theme-toggle .icon-sun {
+      display: none;
+    }
+
+    :global(:root:not([data-theme="light"])) .theme-toggle .icon-moon {
+      display: inline-block;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      background-color: var(--bg-primary);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nav-link--active {
+      border-color: Highlight;
+    }
   }
 
   @media (max-width: 640px) {

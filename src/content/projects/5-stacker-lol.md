@@ -34,7 +34,7 @@ Below is the live embedded project dashboard container. When deployed, it provid
     </div>
     <div class="dashboard-actions">
       <!-- Live dashboard URL can be linked here once hosted (e.g. GitHub Pages or custom web server) -->
-      <a href="#dashboard-embed" class="dashboard-pill" title="Dashboard View Active">Interactive View</a>
+      <a href="#dashboard-fallback" class="dashboard-pill">Dashboard Preview</a>
     </div>
   </div>
   <div class="dashboard-frame-container">
@@ -48,7 +48,7 @@ Below is the live embedded project dashboard container. When deployed, it provid
     ></iframe>
     <div class="dashboard-placeholder" id="dashboard-fallback">
       <div class="placeholder-content">
-        <div class="placeholder-icon">🛡️</div>
+        <div class="placeholder-icon" aria-hidden="true">🛡️</div>
         <h3>Hextech Squad Dashboard Preview</h3>
         <p>Interactive dashboard embed area. The companion client generates an offline-ready, responsive single-file dashboard visualizing live session state, pairwise chemistry ratings, and match telemetry directly from the squad's data store.</p>
         <div class="preview-metrics-grid">
@@ -82,19 +82,22 @@ Below is the live embedded project dashboard container. When deployed, it provid
 
 ## Architecture & Core Capabilities
 
-```
-┌────────────────────────────────────────────────────────┐
+<figure aria-labelledby="arch-diagram-caption">
+  <figcaption id="arch-diagram-caption" class="sr-only">
+    Architecture diagram showing data flowing from Riot Games Developer API (ACCOUNT-V1 and MATCH-V5) into the Discord Coordination Bot and Engine, which updates the Discord Community via in-place cards and synergy threads and feeds the Hextech Web Dashboard.
+  </figcaption>
+  <pre aria-hidden="true"><code>┌────────────────────────────────────────────────────────┐
 │               Riot Games Developer API                 │
 │      ACCOUNT-V1 (PUUID)  │  MATCH-V5 (Telemetry)       │
 └──────────────────────────┬─────────────────────────────┘
                            │
                            ▼
 ┌────────────────────────────────────────────────────────┐
-│             Discord Coordination Bot & Engine          │
-│   • Natural Language Scheduling & Queue Window Rules   │
-│   • Living Session Cards & Attached Discord Threads    │
-│   • Quorum Management & Bench Auto-Promotion           │
-│   • Background Match Polling & Deduplication           │
+│             Discord Coordination Bot &amp; Engine          │
+│   • Natural Language Scheduling &amp; Queue Window Rules   │
+│   • Living Session Cards &amp; Attached Discord Threads    │
+│   • Quorum Management &amp; Bench Auto-Promotion           │
+│   • Background Match Polling &amp; Deduplication           │
 │   • Holistic 6-Pillar Role/Archetype Rating Engine     │
 └──────────────┬──────────────────────────┬──────────────┘
                │                          │
@@ -105,8 +108,8 @@ Below is the live embedded project dashboard container. When deployed, it provid
 │   • Living Synergy Threads│  │   • Live Telemetry View │
 │   • 15-Min Queue Alerts   │  │   • Formula Visualizer  │
 │   • In-App GitHub Feedback│  │   • Web Audio Effects   │
-└───────────────────────────┘  └─────────────────────────┘
-```
+└───────────────────────────┘  └─────────────────────────┘</code></pre>
+</figure>
 
 ### 1. Frictionless Squad Coordination & Channel Lockdown
 - **Strict Channel Lockdown (`#5-stackers`) & Role Scoping (`@LOLers`)**: All bot operations, polls, and notifications are strictly confined to a single dedicated Discord channel and restricted to verified squad members. Commands issued elsewhere are silently caught with ephemeral feedback.

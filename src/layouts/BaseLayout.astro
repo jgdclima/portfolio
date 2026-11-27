@@ -21,10 +21,12 @@ const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAF8F3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1914" media="(prefers-color-scheme: dark)" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={SITE.name} />
@@ -41,25 +43,47 @@ const currentPath = Astro.url.pathname;
       rel="stylesheet"
     />
 
-    {/* Flash-free theme initialization before first paint */}
+    {/* Flash-free theme initialization before first paint + live OS sync */}
     <script is:inline>
       (() => {
+        const applyTheme = (theme) => {
+          document.documentElement.setAttribute('data-theme', theme);
+          document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+        };
+
         try {
           const saved = localStorage.getItem('jl-theme');
           if (saved === 'dark' || saved === 'light') {
-            document.documentElement.setAttribute('data-theme', saved);
-            return;
+            applyTheme(saved);
+          } else if (window.matchMedia) {
+            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            applyTheme(mediaQuery.matches ? 'dark' : 'light');
+          } else {
+            applyTheme('light');
           }
-          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.setAttribute('data-theme', 'dark');
+
+          if (window.matchMedia) {
+            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            const handleChange = (e) => {
+              try {
+                const currentSaved = localStorage.getItem('jl-theme');
+                if (currentSaved !== 'dark' && currentSaved !== 'light') {
+                  applyTheme(e.matches ? 'dark' : 'light');
+                }
+              } catch (_) {}
+            };
+            if (typeof mediaQuery.addEventListener === 'function') {
+              mediaQuery.addEventListener('change', handleChange);
+            }
           }
         } catch (_) {}
       })();
     </script>
   </head>
   <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <Header currentPath={currentPath} />
-    <main>
+    <main id="main-content" tabindex="-1">
       <div class:list={['container', { 'container--narrow': narrow }]}>
         <slot />
       </div>

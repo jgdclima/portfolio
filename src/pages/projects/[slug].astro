@@ -55,7 +55,7 @@ const { Content } = await render(project);
                 rel="noopener noreferrer"
                 class="ext-btn"
               >
-                Source on GitHub ↗
+                Source on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
               </a>
             )
           }
@@ -67,7 +67,7 @@ const { Content } = await render(project);
                 rel="noopener noreferrer"
                 class="ext-btn ext-btn--primary"
               >
-                Launch Demo ↗
+                Launch Demo <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
               </a>
             )
           }
@@ -96,7 +96,8 @@ const { Content } = await render(project);
     margin-bottom: 1.25rem;
   }
 
-  .back-link:hover {
+  .back-link:hover,
+  .back-link:focus-visible {
     color: var(--accent-green);
   }
 
@@ -144,11 +145,12 @@ const { Content } = await render(project);
     padding: 0.45rem 0.85rem;
     border-radius: var(--radius-sm);
     background-color: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-control);
     color: var(--text-primary);
   }
 
-  .ext-btn:hover {
+  .ext-btn:hover,
+  .ext-btn:focus-visible {
     border-color: var(--accent-green);
     color: var(--accent-green);
   }

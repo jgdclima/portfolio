@@ -64,7 +64,12 @@ const recentPosts = allPosts.slice(0, 3);
                 rel={social.external ? 'noopener noreferrer' : undefined}
               >
                 <span>{social.label}</span>
-                {social.external && <span aria-hidden="true">↗</span>}
+                {social.external && (
+                  <>
+                    <span aria-hidden="true">↗</span>
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </>
+                )}
               </a>
             </li>
           ))
@@ -99,7 +104,7 @@ const recentPosts = allPosts.slice(0, 3);
         </div>
         <h2 class="gateway-card__title">Essays & Reviews</h2>
         <p class="gateway-card__desc">
-          Short critical essays on game design mechanics and fiction literature reviews—hosted in Markdown or on Substack & Medium.
+          Short critical essays on game design mechanics and fiction literature reviews—hosted in Markdown or on Medium.
         </p>
       </div>
       <span class="gateway-card__cta">
@@ -156,7 +161,7 @@ const recentPosts = allPosts.slice(0, 3);
             Projects will be catalogued here as they launch.
           </p>
           <a href="https://github.com/jgdclima" target="_blank" rel="noopener noreferrer" class="section-link">
-            Follow recent code activity on GitHub ↗
+            Follow recent code activity on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
       </section>
@@ -209,11 +214,8 @@ const recentPosts = allPosts.slice(0, 3);
             Essays on game mechanics, narrative, and fiction reviews are in the draft stage and will appear here shortly.
           </p>
           <div class="empty-state-box__links">
-            <a href="https://substack.com" target="_blank" rel="noopener noreferrer" class="synd-pill">
-              Substack ↗
-            </a>
             <a href="https://medium.com" target="_blank" rel="noopener noreferrer" class="synd-pill">
-              Medium ↗
+              Medium <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
         </div>
@@ -277,7 +279,7 @@ const recentPosts = allPosts.slice(0, 3);
 
   .pillar-index {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--accent-gold);
     font-weight: 600;
     margin-top: 0.15rem;
@@ -326,12 +328,13 @@ const recentPosts = allPosts.slice(0, 3);
     padding: 0.32rem 0.68rem;
     border-radius: var(--radius-sm);
     background-color: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-control);
     color: var(--text-secondary);
     transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
   }
 
-  .social-pill:hover {
+  .social-pill:hover,
+  .social-pill:focus-visible {
     border-color: var(--accent-green);
     color: var(--accent-green);
     background-color: var(--accent-green-soft);
@@ -339,7 +342,7 @@ const recentPosts = allPosts.slice(0, 3);
 
   .gateway-card__count {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
   }
 
@@ -384,7 +387,8 @@ const recentPosts = allPosts.slice(0, 3);
     font-weight: 500;
   }
 
-  .synd-pill:hover {
+  .synd-pill:hover,
+  .synd-pill:focus-visible {
     background-color: var(--accent-green-soft);
     color: var(--accent-green);
   }

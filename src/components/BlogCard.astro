@@ -57,7 +57,7 @@ const categoryBadgeClass =
         {
           isExternal && (
             <span class="badge badge--navy">
-              {externalPlatform || 'External'} ↗
+              {externalPlatform || 'External'} <span aria-hidden="true">↗</span>
             </span>
           )
         }
@@ -85,7 +85,16 @@ const categoryBadgeClass =
     <p class="blog-card__desc">{description}</p>
 
     <span class="blog-card__read">
-      {isExternal ? `Read on ${externalPlatform || 'External Site'} ↗` : 'Read essay →'}
+      {
+        isExternal ? (
+          <>
+            Read on {externalPlatform || 'External Site'} <span aria-hidden="true">↗</span>
+            <span class="sr-only"> (opens in a new tab)</span>
+          </>
+        ) : (
+          'Read essay →'
+        )
+      }
     </span>
   </a>
 </article>
@@ -107,7 +116,8 @@ const categoryBadgeClass =
     transition: background-color var(--transition-fast);
   }
 
-  .blog-card__link:hover {
+  .blog-card__link:hover,
+  .blog-card__link:focus-visible {
     background-color: var(--bg-elevated);
   }
 
@@ -141,7 +151,8 @@ const categoryBadgeClass =
     transition: color var(--transition-fast);
   }
 
-  .blog-card__link:hover .blog-card__title {
+  .blog-card__link:hover .blog-card__title,
+  .blog-card__link:focus-visible .blog-card__title {
     color: var(--accent-green);
   }
 

@@ -13,7 +13,6 @@ try {
 
 const categories = ['All', 'Game Design', 'Fiction & Literature'];
 
-const substackLink = SITE.socials.find((s) => s.label === 'Substack')?.href;
 const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
 ---
 
@@ -26,19 +25,20 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
     <span class="section-kicker">02 · Notebook & Criticism</span>
     <h1 class="page-title">Essays & Literature Reviews</h1>
     <p class="page-lead">
-      Short critical essays examining game design systems, interactive storytelling, and fiction literature reviews. Essays live either as Markdown documents in this repository or link out to Substack and Medium.
+      Short critical essays examining game design systems, interactive storytelling, and fiction literature reviews. Essays live either as Markdown documents in this repository or link out to Medium.
     </p>
 
     <div class="blog-toolbar">
       {
         posts.length > 0 && (
-          <div class="filter-bar" role="toolbar" aria-label="Filter essays by topic">
+          <div class="filter-bar" role="group" aria-label="Filter essays by topic">
             {categories.map((cat, idx) => (
               <button
                 type="button"
                 id={`blog-filter-${cat.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
                 class:list={['filter-btn', { 'filter-btn--active': idx === 0 }]}
                 data-filter={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
               >
                 {cat}
               </button>
@@ -47,24 +47,18 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
         )
       }
 
-      <div class="syndication-links">
-        <span class="syndication-label">Also publishing on:</span>
-        {
-          substackLink && (
-            <a href={substackLink} target="_blank" rel="noopener noreferrer" class="synd-pill">
-              Substack ↗
-            </a>
-          )
-        }
-        {
-          mediumLink && (
+      {
+        mediumLink && (
+          <div class="syndication-links">
+            <span class="syndication-label">Also publishing on:</span>
             <a href={mediumLink} target="_blank" rel="noopener noreferrer" class="synd-pill">
-              Medium ↗
+              Medium <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
             </a>
-          )
-        }
-      </div>
+          </div>
+        )
+      }
     </div>
+    <p id="blog-filter-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   </header>
 
   {
@@ -92,20 +86,17 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
         <div class="empty-state-card__badge">In the notebook</div>
         <h2 class="empty-state-card__title">Essays Forthcoming</h2>
         <p class="empty-state-card__text">
-          I am currently drafting short essays focused on game design mechanics, fiction, and other toughts. Articles will appear here as they are published.
+          I am currently drafting short essays focused on game design mechanics, fiction, and other thoughts. Articles will appear here as they are published.
         </p>
-        <div class="empty-state-card__cta">
-          {substackLink && (
-            <a href={substackLink} target="_blank" rel="noopener noreferrer" class="action-btn">
-              Follow on Substack ↗
-            </a>
-          )}
-          {mediumLink && (
-            <a href={mediumLink} target="_blank" rel="noopener noreferrer" class="action-btn">
-              Follow on Medium ↗
-            </a>
-          )}
-        </div>
+        {
+          mediumLink && (
+            <div class="empty-state-card__cta">
+              <a href={mediumLink} target="_blank" rel="noopener noreferrer" class="action-btn">
+                Follow on Medium <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          )
+        }
       </section>
     )
   }
@@ -115,22 +106,33 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
   (() => {
     const buttons = document.querySelectorAll('.filter-btn');
     const cards = document.querySelectorAll('#blog-posts-list .blog-card');
+    const status = document.getElementById('blog-filter-status');
     if (!buttons.length || !cards.length) return;
 
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const filter = btn.getAttribute('data-filter');
-        buttons.forEach((b) => b.classList.remove('filter-btn--active'));
+        buttons.forEach((b) => {
+          b.classList.remove('filter-btn--active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('filter-btn--active');
+        btn.setAttribute('aria-pressed', 'true');
 
+        let visibleCount = 0;
         cards.forEach((card) => {
           const cat = card.getAttribute('data-category');
           if (filter === 'All' || cat === filter) {
             card.style.display = '';
+            visibleCount += 1;
           } else {
             card.style.display = 'none';
           }
         });
+
+        if (status) {
+          status.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'essay' : 'essays'}`;
+        }
       });
     });
   })();
@@ -151,7 +153,8 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
     margin-bottom: 1.25rem;
   }
 
-  .back-link:hover {
+  .back-link:hover,
+  .back-link:focus-visible {
     color: var(--accent-green);
   }
 
@@ -187,13 +190,14 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
     padding: 0.4rem 0.8rem;
     border-radius: var(--radius-sm);
     background-color: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-control);
     color: var(--text-muted);
     cursor: pointer;
     transition: all var(--transition-fast);
   }
 
-  .filter-btn:hover {
+  .filter-btn:hover,
+  .filter-btn:focus-visible {
     color: var(--text-primary);
     border-color: var(--border-strong);
   }
@@ -214,13 +218,13 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
 
   .syndication-label {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
   }
 
   .synd-pill {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     padding: 0.3rem 0.6rem;
     border-radius: 4px;
     background-color: var(--accent-gold-soft);
@@ -228,7 +232,8 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
     font-weight: 500;
   }
 
-  .synd-pill:hover {
+  .synd-pill:hover,
+  .synd-pill:focus-visible {
     background-color: var(--accent-green-soft);
     color: var(--accent-green);
   }
@@ -244,7 +249,7 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
   .empty-state-card__badge {
     display: inline-block;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--accent-gold);
     background-color: var(--accent-gold-soft);
     padding: 0.25rem 0.6rem;
@@ -282,11 +287,12 @@ const mediumLink = SITE.socials.find((s) => s.label === 'Medium')?.href;
     padding: 0.5rem 1rem;
     border-radius: var(--radius-sm);
     background-color: var(--bg-primary);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-control);
     color: var(--text-primary);
   }
 
-  .action-btn:hover {
+  .action-btn:hover,
+  .action-btn:focus-visible {
     border-color: var(--accent-green);
     color: var(--accent-green);
   }

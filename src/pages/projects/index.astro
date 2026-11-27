@@ -28,13 +28,14 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
 
     {
       categories.length > 2 && (
-        <div class="filter-bar" role="toolbar" aria-label="Filter projects by category">
+        <div class="filter-bar" role="group" aria-label="Filter projects by category">
           {categories.map((cat, idx) => (
             <button
               type="button"
               id={`project-filter-${cat.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
               class:list={['filter-btn', { 'filter-btn--active': idx === 0 }]}
               data-filter={cat}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
             >
               {cat}
             </button>
@@ -42,6 +43,7 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
         </div>
       )
     }
+    <p id="projects-filter-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   </header>
 
   {
@@ -73,7 +75,7 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
         </p>
         <div class="empty-state-card__cta">
           <a href="https://github.com/jgdclima" target="_blank" rel="noopener noreferrer" class="action-btn">
-            View repositories on GitHub ↗
+            View repositories on GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
       </section>
@@ -85,22 +87,33 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
   (() => {
     const buttons = document.querySelectorAll('.filter-btn');
     const cards = document.querySelectorAll('#projects-list .project-card');
+    const status = document.getElementById('projects-filter-status');
     if (!buttons.length || !cards.length) return;
 
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const filter = btn.getAttribute('data-filter');
-        buttons.forEach((b) => b.classList.remove('filter-btn--active'));
+        buttons.forEach((b) => {
+          b.classList.remove('filter-btn--active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('filter-btn--active');
+        btn.setAttribute('aria-pressed', 'true');
 
+        let visibleCount = 0;
         cards.forEach((card) => {
           const cat = card.getAttribute('data-category');
           if (filter === 'All' || cat === filter) {
             card.style.display = '';
+            visibleCount += 1;
           } else {
             card.style.display = 'none';
           }
         });
+
+        if (status) {
+          status.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'project' : 'projects'}`;
+        }
       });
     });
   })();
@@ -121,7 +134,8 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
     margin-bottom: 1.25rem;
   }
 
-  .back-link:hover {
+  .back-link:hover,
+  .back-link:focus-visible {
     color: var(--accent-green);
   }
 
@@ -149,13 +163,14 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
     padding: 0.4rem 0.8rem;
     border-radius: var(--radius-sm);
     background-color: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--border-control);
     color: var(--text-muted);
     cursor: pointer;
     transition: all var(--transition-fast);
   }
 
-  .filter-btn:hover {
+  .filter-btn:hover,
+  .filter-btn:focus-visible {
     color: var(--text-primary);
     border-color: var(--border-strong);
   }
@@ -184,7 +199,7 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
   .empty-state-card__badge {
     display: inline-block;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--accent-green);
     background-color: var(--accent-green-soft);
     padding: 0.25rem 0.6rem;
@@ -216,11 +231,12 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
     padding: 0.5rem 1rem;
     border-radius: var(--radius-sm);
     background-color: var(--bg-primary);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-control);
     color: var(--text-primary);
   }
 
-  .action-btn:hover {
+  .action-btn:hover,
+  .action-btn:focus-visible {
     border-color: var(--accent-green);
     color: var(--accent-green);
   }
